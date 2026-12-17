@@ -1,0 +1,24 @@
+# ローカル開発用の PostgreSQL。
+# 起動: docker compose up -d   停止: docker compose down   データごと消す: docker compose down -v
+# 本番の Neon と同じメジャーバージョン（17）に揃える。
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: sticky
+      POSTGRES_PASSWORD: sticky
+      POSTGRES_DB: sticky
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # 初回起動時だけ実行される。テスト用DB（sticky_test）を作る。
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sticky -d sticky"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  pgdata:
